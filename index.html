@@ -40,4 +40,351 @@
     }
     .badge {
       display: inline-block;
-      background: rgba(255, 
+      background: rgba(255, 77, 109, 0.2);
+      color: #ff8fa3;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h1, h2 {
+      margin: 0 0 12px;
+      line-height: 1.3;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    p {
+      color: #e2cfd6;
+      font-size: 15px;
+      line-height: 1.55;
+      margin: 0 0 22px;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff4d6d, #ff8fa3);
+      transition: width 0.35s ease;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+    .btn:hover {
+      background: rgba(255, 77, 109, 0.22);
+      border-color: #ff758f;
+      transform: translateY(-1px);
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #ff4d6d, #e63956);
+      border: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(255, 77, 109, 0.35);
+    }
+    .primary-btn:hover {
+      background: linear-gradient(135deg, #ff5c7a, #ff4d6d);
+      transform: translateY(-2px);
+    }
+    .secondary-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid rgba(255, 143, 163, 0.45);
+      color: #ffb3c1;
+      text-align: center;
+      font-weight: 600;
+    }
+    .meter-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 18px 0;
+    }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #ffb3c1;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .meter-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff4d6d, #ffd166);
+      border-radius: 999px;
+      transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hidden {
+      display: none;
+    }
+    .floating-name {
+      position: fixed;
+      font-weight: 800;
+      pointer-events: none;
+      user-select: none;
+      z-index: 5;
+      white-space: nowrap;
+      animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Start Screen -->
+  <div id="startScreen" class="card">
+    <div class="badge">Made Only for Meenal ✨</div>
+    <h1>What’s Your Secret Vibe? ❤️</h1>
+    <p>6 quick questions to scientifically determine your exact personality type (and one very important compatibility score).</p>
+    <button class="btn primary-btn" onclick="startQuiz()">Start the Quiz</button>
+  </div>
+
+  <!-- Quiz Screen -->
+  <div id="quizScreen" class="card hidden">
+    <div class="progress-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <div id="qCount" class="badge">Question 1 of 6</div>
+    <h2 id="questionText"></h2>
+    <div id="optionsContainer" class="options"></div>
+  </div>
+
+  <!-- Result Screen -->
+  <div id="resultScreen" class="card hidden">
+    <div class="badge">Official Result ❤️</div>
+    <h1 id="resultTitle"></h1>
+    <p id="resultDesc"></p>
+
+    <div class="meter-box">
+      <div class="meter-label">
+        <span>Compatibility with Sagar</span>
+        <span id="percentText">0%</span>
+      </div>
+      <div class="meter-track">
+        <div id="meterFill" class="meter-fill"></div>
+      </div>
+    </div>
+
+    <p style="font-size: 14px; color: #ffb3c1; margin-bottom: 18px;">
+      No matter what you picked, you’re still my favorite person. ❤️
+    </p>
+
+    <button id="showerBtn" class="btn primary-btn" onclick="toggleShower()">
+      Tap for Your Surprise ❤️
+    </button>
+    <button class="btn secondary-btn" onclick="restartQuiz()">
+      Take It Again
+    </button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "What’s your ideal late-night craving?",
+        options: [
+          { text: "🍕 Hot pizza or cheesy comfort food", type: "cozy" },
+          { text: "🍫 Something sweet—brownies, cake, or chocolate", type: "sweet" },
+          { text: "🍜 Spicy noodles and a chilled drink", type: "chaotic" },
+          { text: "☕ Long talks with coffee or chai", type: "romantic" }
+        ]
+      },
+      {
+        q: "How do you usually react when you're annoyed?",
+        options: [
+          { text: "😤 Act mad for 5 minutes, then melt if fed", type: "sweet" },
+          { text: "🤫 Go quiet until someone guesses why", type: "cozy" },
+          { text: "🔥 Full dramatic rant (10/10 storytelling)", type: "chaotic" },
+          { text: "🥺 Just need a tight hug and reassurance", type: "romantic" }
+        ]
+      },
+      {
+        q: "Pick a dream weekend plan:",
+        options: [
+          { text: "🎬 Blanket, movies, and zero alarms", type: "cozy" },
+          { text: "🚗 Spontaneous drive with good music", type: "chaotic" },
+          { text: "🌅 Sunset walk and dinner somewhere cute", type: "romantic" },
+          { text: "🍰 Café hopping and taking cute photos", type: "sweet" }
+        ]
+      },
+      {
+        q: "Which compliment hits the hardest?",
+        options: [
+          { text: "“You make everything feel calmer.”", type: "cozy" },
+          { text: "“You’re literally the cutest person alive.”", type: "sweet" },
+          { text: "“I never get bored when I’m with you.”", type: "chaotic" },
+          { text: "“I’m so lucky I found you.”", type: "romantic" }
+        ]
+      },
+      {
+        q: "Your texting style is mostly...",
+        options: [
+          { text: "⚡ 10 messages in a row with full updates", type: "chaotic" },
+          { text: "💌 Sweet, thoughtful, and lots of emojis", type: "romantic" },
+          { text: "🧸 Short, cute, and random check-ins", type: "sweet" },
+          { text: "🌙 Calm replies, best at late-night chats", type: "cozy" }
+        ]
+      },
+      {
+        q: "Final question: Who is officially stuck with you forever?",
+        options: [
+          { text: "❤️ Sagar", type: "romantic" },
+          { text: "😌 Obviously Sagar", type: "sweet" },
+          { text: "🔥 Sagar (he has no choice)", type: "chaotic" },
+          { text: "✨ Sagar, 100%", type: "cozy" }
+        ]
+      }
+    ];
+
+    const results = {
+      romantic: {
+        title: "The Hopeless Romantic 💌",
+        desc: "Meenal, you have the warmest heart. You care deeply, notice the little things, and make ordinary moments feel like a movie scene."
+      },
+      sweet: {
+        title: "The Certified Cutie 🍓",
+        desc: "Meenal, you’re pure sunshine with a tiny bit of sass. One smile from you instantly ruins anyone’s ability to stay serious."
+      },
+      chaotic: {
+        title: "The Fun-Sized Chaos ✨",
+        desc: "Meenal, you bring the best energy into every room. Life with you is never boring—always funny, unpredictable, and unforgettable."
+      },
+      cozy: {
+        title: "The Comfort Person 🧸",
+        desc: "Meenal, being around you feels like home. You’re peaceful, genuine, and the exact person anyone would want by their side at the end of a long day."
+      }
+    };
+
+    let current = 0;
+    let scores = { romantic: 0, sweet: 0, chaotic: 0, cozy: 0 };
+    let showerInterval = null;
+
+    function startQuiz() {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const item = questions[current];
+      document.getElementById("qCount").innerText = `Question ${current + 1} of ${questions.length}`;
+      document.getElementById("questionText").innerText = item.q;
+      document.getElementById("progressBar").style.width = `${((current) / questions.length) * 100}%`;
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      item.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.innerText = opt.text;
+        btn.onclick = () => selectAnswer(opt.type);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(type) {
+      scores[type]++;
+      current++;
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      const topType = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
+      document.getElementById("resultTitle").innerText = results[topType].title;
+      document.getElementById("resultDesc").innerText = results[topType].desc;
+
+      setTimeout(() => {
+        document.getElementById("meterFill").style.width = "100%";
+        document.getElementById("percentText").innerText = "100%";
+      }, 250);
+    }
+
+    function toggleShower() {
+      const btn = document.getElementById("showerBtn");
+      if (showerInterval) {
+        clearInterval(showerInterval);
+        showerInterval = null;
+        btn.innerText = "Tap for Your Surprise ❤️";
+        return;
+      }
+
+      btn.innerText = "Stop the Sagar Shower 😅";
+      const colors = ["#ff4d6d", "#ff758f", "#ff8fa3", "#ffb3c1", "#ffffff", "#ffd166"];
+      const texts = ["Sagar ❤️", "Sagar ❤️", "Sagar ❤️", "❤️"];
+
+      showerInterval = setInterval(() => {
+        const span = document.createElement("span");
+        span.className = "floating-name";
+        span.innerText = texts[Math.floor(Math.random() * texts.length)];
+        span.style.left = Math.random() * 88 + "vw";
+        span.style.top = Math.random() * 92 + "vh";
+        span.style.fontSize = (Math.random() * 20 + 14) + "px";
+        span.style.color = colors[Math.floor(Math.random() * colors.length)];
+        document.body.appendChild(span);
+      }, 90);
+    }
+
+    function restartQuiz() {
+      if (showerInterval) {
+        clearInterval(showerInterval);
+        showerInterval = null;
+      }
+      document.querySelectorAll(".floating-name").forEach(el => el.remove());
+      document.getElementById("showerBtn").innerText = "Tap for Your Surprise ❤️";
+      document.getElementById("meterFill").style.width = "0%";
+      document.getElementById("percentText").innerText = "0%";
+      current = 0;
+      scores = { romantic: 0, sweet: 0, chaotic: 0, cozy: 0 };
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+    }
+  </script>
+
+</body>
+</html>
